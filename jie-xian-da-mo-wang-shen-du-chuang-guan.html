@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>截线大魔王深度闯关</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#0a0e13; --surface:#161f2a; --surface2:#1d2938; --ink:#eef3f8; --muted:#9fb0c3;
+    --line:#33465e; --navy:#0d141f; --amber:#f59e0b; --amber-d:#92400e; --teal:#14b8a6;
+    --red:#ef4444; --red-bg:#33161a; --green:#4ade80; --green-bg:#123324;
+    --hint-bg:#2b2410; --chip:#22314a; --shadow:0 14px 34px rgba(0,0,0,.5);
+    --svg-line:#26385c; --svg-label:#16233c;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    background:
+      radial-gradient(900px 420px at 85% -80px, rgba(245,158,11,.14), transparent 60%),
+      radial-gradient(700px 500px at -120px 30%, rgba(71,85,105,.35), transparent 60%),
+      linear-gradient(180deg,#111922 0%,#0a0e13 340px,#070a0e 100%);
+    background-attachment:fixed;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:580px;margin:0 auto;padding:18px 16px 195px;position:relative;z-index:1}
+  button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+  /* ---------- start ---------- */
+  .hero{position:relative;overflow:hidden;background:#0d141f;color:#f2f6fd;border:1px solid #33465e;border-radius:22px;padding:26px 22px 0;box-shadow:var(--shadow);text-align:center}
+  .hero-scene{position:absolute;inset:0;width:100%;height:100%}
+  .hero-inner{position:relative;z-index:1}
+  .hero-rifle{display:block;width:min(290px,80%);margin:6px auto 0;filter:drop-shadow(0 14px 14px rgba(0,0,0,.55))}
+  .hero h1{margin:10px 0 6px;font-size:30px;letter-spacing:.02em;line-height:1.25;text-shadow:0 2px 10px #000}
+  .hero p{margin:0;color:#c3d2e4;font-size:15px;text-shadow:0 1px 6px #000}
+  .boss-svg{width:104px;height:88px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-top:16px}
+  .card h2{margin:0 0 12px;font-size:18px}
+  .steps{display:grid;gap:10px}
+  .step{display:flex;gap:12px;align-items:flex-start;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .step .n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--amber);color:#231600;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .step b{display:block;font-size:16px}
+  .step span{color:var(--muted);font-size:14px}
+  .trap{margin-top:12px;background:var(--hint-bg);border:1px solid var(--amber);border-radius:14px;padding:12px 14px;font-size:15px}
+  .trap b{color:var(--amber)}
+  .name-row{margin-top:16px}
+  .name-row label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+  .name-row input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font-size:17px;background:var(--surface);color:var(--ink)}
+  .big-btn{display:block;width:100%;min-height:58px;margin-top:16px;border:0;border-radius:16px;background:var(--amber);color:#231600;font-size:19px;font-weight:800;box-shadow:0 6px 0 var(--amber-d)}
+  .big-btn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--amber-d)}
+  .meta-line{text-align:center;color:var(--muted);font-size:13.5px;margin-top:14px}
+
+  /* ---------- game ---------- */
+  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .stage-tag{flex:1;font-weight:800;font-size:16px}
+  .stage-tag small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+  .score-chip{background:var(--chip);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+  .progress{height:12px;background:var(--chip);border-radius:999px;overflow:hidden;margin-bottom:6px}
+  .progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:999px;transition:width .35s ease}
+  .progress-label{font-size:13px;color:var(--muted);margin-bottom:12px}
+  .diagram-card{background:linear-gradient(180deg,#fbfcfe,#eef2f7);border:1px solid #475569;border-radius:18px;padding:10px 8px 4px;box-shadow:var(--shadow)}
+  .diagram-card svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:18px;justify-content:center;font-size:13px;color:#52657d;font-weight:600;padding:2px 0 8px}
+  .legend i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+  .prompt{font-size:19px;font-weight:700;line-height:1.6;margin:18px 2px 14px}
+  .prompt .blank{display:inline-block;min-width:52px;text-align:center;border-bottom:3px solid var(--amber);color:var(--amber);padding:0 4px}
+  .options{display:grid;gap:11px}
+  .opt{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;text-align:left;background:linear-gradient(180deg,#263448,#17222f);border:2px solid #3b4c63;border-radius:15px;padding:12px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 6px 16px rgba(0,0,0,.35);font-size:17.5px;font-weight:600;color:var(--ink)}
+  .opt .letter{flex:0 0 36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#7f1d1d;
+    background:radial-gradient(circle,#fff 0 34%,#fca5a5 35% 52%,#fff 53% 70%,#dc2626 71% 100%);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  .opt .cross{margin-left:auto;flex:0 0 auto;width:34px;height:34px;filter:drop-shadow(0 0 4px rgba(239,68,68,.65));color:#dc2626;opacity:0;transform:scale(1.5) rotate(-35deg);transition:opacity .12s ease,transform .12s ease;pointer-events:none}
+  .opt:hover .cross,.opt:active .cross,.opt:focus-visible .cross,.opt.right .cross{opacity:1;transform:none}
+  .opt.right .cross{color:var(--green)}
+  .hud{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .hud .chip{background:var(--chip);border-radius:999px;padding:5px 13px;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;min-height:34px}
+  .hud .chip.hot{background:#dc2626;color:#fff}
+  .hud button.chip{border:0;color:var(--ink);cursor:pointer}
+  .bullet{display:inline-block;width:10px;height:22px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#fde68a 0 38%,#f59e0b 39% 78%,#92400e 79% 100%);box-shadow:inset -2px 0 3px rgba(0,0,0,.25)}
+  .bullet.spent{opacity:.18;filter:grayscale(1)}
+  .zones{display:flex;gap:5px;margin-bottom:12px}
+  .zone{flex:1;text-align:center;font-size:11.5px;color:var(--muted)}
+  .zone .zbar{height:7px;background:var(--chip);border-radius:999px;overflow:hidden;margin-bottom:3px}
+  .zone .zbar>i{display:block;height:100%;background:var(--teal);border-radius:999px;transition:width .35s ease}
+  .zone.now{color:var(--ink);font-weight:800}
+  .zone.now .zbar{outline:2px solid var(--amber)}
+  .zone.done{color:var(--green);font-weight:700}
+  .particle{position:absolute;left:50%;top:50%;width:16px;height:3px;border-radius:2px;pointer-events:none;z-index:3;box-shadow:0 0 7px rgba(249,115,22,.9);animation:burst .55s ease-out forwards}
+  @keyframes burst{0%{transform:translate(-50%,-50%) rotate(var(--rot)) scaleX(1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scaleX(.25);opacity:0}}
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:60}
+  #rifleFx{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 64px);width:min(47vw,188px);z-index:40;pointer-events:none;display:none;opacity:.97;filter:drop-shadow(0 12px 14px rgba(0,0,0,.65));transform:translateX(-50%);transform-origin:50% 100%}
+  body.in-game #rifleFx{display:block}
+  #rifleFx svg{width:100%;display:block}
+  #rifleFx.recoil{animation:recoil .28s ease}
+  @keyframes recoil{0%{transform:translateX(-50%) translateY(0) scale(1)}22%{transform:translateX(-50%) translateY(13px) scale(1.045)}55%{transform:translateX(-50%) translateY(5px) scale(1.02)}100%{transform:translateX(-50%) translateY(0) scale(1)}}
+  .screen-shake{animation:screenShake .3s ease}
+  @keyframes screenShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}55%{transform:translate(3px,-2px)}80%{transform:translate(-2px,-1px)}}
+  .float-score{position:absolute;right:18px;top:-6px;font-size:22px;font-weight:900;color:var(--green);pointer-events:none;z-index:3;animation:rise .9s ease-out forwards;text-shadow:0 1px 0 var(--surface)}
+  @keyframes rise{0%{transform:translateY(8px);opacity:0}25%{opacity:1}100%{transform:translateY(-26px);opacity:0}}
+  .shake{animation:shake .4s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}
+  .boss-hp{margin-top:9px}
+  .boss-hp .hp-label{font-size:12.5px;color:#fca5a5;font-weight:800;letter-spacing:.08em}
+  .boss-hp .hp-bar{height:14px;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.45);border-radius:999px;overflow:hidden;margin-top:3px}
+  .boss-hp .hp-bar>i{display:block;height:100%;background:linear-gradient(90deg,#dc2626,#f97316);border-radius:999px;transition:width .6s ease}
+  .part .opt.picked::after{content:"";position:absolute;top:5px;right:5px;width:16px;height:16px;border:2.5px solid #dc2626;border-radius:50%;
+    background:radial-gradient(circle,#dc2626 0 22%,transparent 23%)}
+  .opt:active{border-color:var(--amber)}
+  .opt.wrong{border-color:var(--red);background:var(--red-bg);opacity:.75}
+  .opt.wrong .letter{background:var(--red);color:#fff}
+  .opt.right{border-color:var(--green);background:var(--green-bg)}
+  .opt.right .letter{background:var(--green);color:#fff}
+  .opt:disabled{cursor:default}
+  .feedback{display:none;margin-top:16px;border-radius:15px;padding:14px 16px;font-size:16px;line-height:1.65}
+  .feedback.show{display:block}
+  .feedback.hint{background:var(--hint-bg);border:1.5px solid var(--amber)}
+  .feedback.good{background:var(--green-bg);border:1.5px solid var(--green)}
+  .feedback.bad{background:var(--red-bg);border:1.5px solid var(--red)}
+  .feedback b.head{display:block;font-size:17px;margin-bottom:2px}
+  .next-btn{display:none;width:100%;min-height:56px;margin-top:14px;border:0;border-radius:15px;background:var(--amber);color:#231600;font-size:18px;font-weight:800;box-shadow:0 6px 0 var(--amber-d)}
+  .next-btn.show{display:block}
+
+  /* boss multi-part */
+  .boss-banner{position:relative;background:linear-gradient(135deg,#1c2a3d,#0d141f 65%);border:1px solid #475569;color:#f2f6fd;border-radius:16px;padding:14px 18px;margin-bottom:14px;display:flex;gap:14px;align-items:center}
+  .boss-banner .boss-svg{width:64px;height:54px;flex:0 0 auto}
+  .boss-banner b{font-size:17px;display:block}
+  .boss-banner span{color:#b9c9e4;font-size:13.5px}
+  .part{margin-top:16px}
+  .part h3{margin:0 0 9px;font-size:15px;color:var(--muted);font-weight:700}
+  .part .options{grid-template-columns:1fr 1fr 1fr}
+  .part .options.two{grid-template-columns:1fr 1fr}
+  .part .opt{justify-content:center;text-align:center;min-height:52px;padding:10px 6px;font-size:16.5px}
+  .part .opt .letter{display:none}
+  .part .opt.picked{border-color:var(--amber);background:var(--hint-bg)}
+  .part.part-wrong h3{color:var(--red)}
+  .part.part-right h3{color:var(--green)}
+  @media (max-width:400px){.part .options{grid-template-columns:1fr 1fr 1fr}.part .opt{font-size:15px}}
+
+  /* ---------- scorecard ---------- */
+  .report{background:linear-gradient(180deg,#1d2938,#141e2a);border:2.5px solid var(--amber);border-radius:22px;padding:24px 20px;box-shadow:var(--shadow);text-align:center}
+  .report .boss-svg{width:84px;height:70px}
+  .report h2{margin:6px 0 2px;font-size:25px}
+  .report .who{color:var(--muted);font-size:14px}
+  .stars{font-size:34px;letter-spacing:8px;color:var(--amber);margin:8px 0 0;line-height:1.2}
+  .big-score{font-size:56px;font-weight:900;line-height:1.1}
+  .big-score small{font-size:20px;color:var(--muted);font-weight:600}
+  .report .sub{color:var(--muted);font-size:14.5px;margin-bottom:6px}
+  .layers{text-align:left;margin-top:16px;display:grid;gap:13px}
+  .layer .row{display:flex;justify-content:space-between;font-size:15px;margin-bottom:5px}
+  .layer .row b{font-size:15.5px}
+  .layer .tag{font-weight:800}
+  .layer .bar{height:11px;background:var(--chip);border-radius:999px;overflow:hidden}
+  .layer .bar>i{display:block;height:100%;border-radius:999px}
+  .diagnosis{margin-top:18px;background:var(--surface2);border:1px solid var(--line);border-radius:15px;padding:14px 16px;text-align:left;font-size:15.5px;line-height:1.7}
+  .diagnosis b{color:var(--amber)}
+  .shot-tip{text-align:center;font-weight:700;margin:18px 0 0;font-size:16px}
+  .review{margin-top:16px}
+  .review h2{font-size:18px;margin:0 0 10px}
+  .review-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 15px;margin-bottom:10px;font-size:15px;line-height:1.65}
+  .review-item b{display:block}
+  .review-item .ans{color:var(--green);font-weight:700}
+  .review-item p{margin:3px 0 0;color:var(--muted)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<div id="fx" aria-hidden="true"></div>
+<div id="rifleFx" aria-hidden="true"></div>
+<noscript><p style="text-align:center;padding:30px">这个游戏需要开启 JavaScript 才能玩。</p></noscript>
+
+<script>
+/* ================= 图形 ================= */
+function polar(cx,cy,r,deg){var a=deg*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function wedge(c,r,a1,a2,fill,stroke){
+  var p1=polar(c[0],c[1],r,a1),p2=polar(c[0],c[1],r,a2);
+  var large=(a2-a1)>180?1:0;
+  return '<path d="M'+c[0]+' '+c[1]+' L'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+
+    ' A'+r+' '+r+' 0 '+large+' 1 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+' Z" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.6"/>';
+}
+var HL=[['rgba(245,158,11,.45)','#d97706'],['rgba(20,184,166,.40)','#0d9488']];
+
+/* angle: [cx,cy,r,startDeg,endDeg,labelX,labelY]  角度用屏幕坐标:东0 南90 西180 北-90 */
+var DIAGRAMS={
+  orig:{
+    lines:[[35,210,345,210],[75,210,128,8],[115,55,272,250],[278,62,229,252]],
+    points:[[115,55],[75,210],[240,210]],
+    labels:[['A',98,50],['B',56,234],['C',240,236],['D',336,198],['E',288,60],['F',214,254]],
+    angles:{
+      '1':[240,210,38,-75,0,274,188],
+      '2':[240,210,38,-129,-75,229,168],
+      '3':[240,210,38,-180,-129,200,195],
+      'ABC':[75,210,42,-75,0,116,194],
+      'BAC':[115,55,34,51,104,115,104]
+    },
+    baseLabels:['1','2','3']
+  },
+  horiz:{
+    lines:[[35,78,330,78],[35,188,330,188],[125,28,235,238]],
+    points:[[151,78],[209,188]],
+    labels:[['P',42,64],['Q',320,64],['R',42,212],['S',320,212],['E',108,34],['F',244,242],['M',128,98],['N',228,176]],
+    angles:{
+      'Mlr':[151,78,34,0,62,186,104],
+      'Mll':[151,78,34,62,180,120,112],
+      'Mur':[151,78,34,-118,0,174,46],
+      'Mul':[151,78,34,-180,-118,120,56],
+      'Nul':[209,188,34,-180,-118,168,160],
+      'Nur':[209,188,34,-118,0,232,156],
+      'Nlr':[209,188,34,0,62,244,214],
+      'Nll':[209,188,34,62,180,178,222]
+    },
+    baseLabels:[]
+  },
+  vert:{
+    lines:[[105,35,105,235],[255,35,255,235],[35,195,325,75]],
+    points:[[105,166],[255,104]],
+    labels:[['A',88,32],['B',88,250],['C',238,32],['D',238,250],['E',26,214],['F',320,64],['M',84,160],['N',234,98]],
+    angles:{
+      'Mur':[105,166,34,-90,-22,134,140],
+      'Nur':[255,104,34,-90,-22,284,78]
+    },
+    baseLabels:[]
+  },
+  triDE:{
+    lines:[[58,222,180,42],[180,42,302,222],[58,222,302,222],[119,132,241,132]],
+    points:[[119,132],[241,132]],
+    labels:[['A',180,30],['B',42,242],['C',310,242],['D',98,128],['E',254,128]],
+    angles:{
+      'B':[58,222,38,-56,0,98,205],
+      'C':[302,222,38,-180,-124,262,205],
+      'ADE':[119,132,34,-56,0,152,114],
+      'EDB':[119,132,34,0,124,150,160],
+      'AED':[241,132,34,-180,-124,208,114],
+      'DEC':[241,132,34,56,180,241,174]
+    },
+    baseLabels:[]
+  },
+  quad:{
+    lines:[[82,58,292,58],[292,58,286,208],[286,208,76,208],[76,208,82,58],[76,208,292,58]],
+    points:[],
+    labels:[['A',64,52],['B',56,232],['C',292,232],['D',302,52]],
+    angles:{
+      'BCD':[286,208,38,-180,-90,246,176],
+      'DBA':[76,208,42,-88,-35,102,156],
+      'ABD':[76,208,42,-88,-35,102,156],
+      'ADB':[292,58,38,145,180,246,80],
+      'DBC':[76,208,42,-35,0,118,196],
+      'CDB':[292,58,38,90,145,266,96]
+    },
+    baseLabels:[]
+  }
+};
+
+function diagramSVG(type,highlights){
+  var d=DIAGRAMS[type],s='<svg viewBox="0 0 360 262" role="img" aria-label="几何图形">';
+  highlights.forEach(function(h,i){
+    var a=d.angles[h.k]; if(!a)return;
+    s+=wedge([a[0],a[1]],a[2],a[3],a[4],HL[i%2][0],HL[i%2][1]);
+  });
+  d.lines.forEach(function(l){
+    s+='<line x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'" stroke="var(--svg-line)" stroke-width="2.4" stroke-linecap="round"/>';
+  });
+  d.points.forEach(function(p){
+    s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.6" fill="var(--svg-line)"/>';
+  });
+  var shown={};
+  highlights.forEach(function(h,i){
+    var a=d.angles[h.k]; if(!a||!h.t)return; shown[h.k]=1;
+    s+='<text x="'+a[5]+'" y="'+a[6]+'" font-size="'+(h.t.length>3?15:17)+'" font-weight="800" fill="'+HL[i%2][1]+'" text-anchor="middle">'+h.t+'</text>';
+  });
+  d.baseLabels.forEach(function(k){
+    if(shown[k])return; var a=d.angles[k];
+    s+='<text x="'+a[5]+'" y="'+a[6]+'" font-size="16" font-weight="700" fill="var(--svg-label)" text-anchor="middle">∠'+k+'</text>';
+  });
+  d.labels.forEach(function(l){
+    s+='<text x="'+l[1]+'" y="'+l[2]+'" font-size="17" font-weight="700" fill="var(--svg-label)" text-anchor="middle">'+l[0]+'</text>';
+  });
+  return s+'</svg>';
+}
+
+
+function rifleSVG(uid,cls){
+  /* 第一人称视角:枪身从画面底部中央向前伸出,枪口朝向正前方/准星中心。
+     远小近大:枪口(最远,最小) -> 护木 -> 瞄准镜目镜(朝向玩家) -> 机匣/弹匣(最近,最大)。 */
+  var cyl='cyl'+uid,pol='poly'+uid,lens='lens'+uid,recv='recv'+uid;
+  var vents='',ticks='',i,t,y;
+  for(i=0;i<6;i++){t=i/5;y=(152+t*102).toFixed(0);
+    vents+='<ellipse cx="'+(156-t*27).toFixed(0)+'" cy="'+y+'" rx="'+(4+t*3).toFixed(1)+'" ry="'+(3+t*2).toFixed(1)+'" fill="#05080c" opacity=".85"/>';
+    vents+='<ellipse cx="'+(204+t*27).toFixed(0)+'" cy="'+y+'" rx="'+(4+t*3).toFixed(1)+'" ry="'+(3+t*2).toFixed(1)+'" fill="#05080c" opacity=".85"/>';
+  }
+  for(i=0;i<7;i++)ticks+='<rect x="'+(154+i*9)+'" y="260" width="4" height="10" fill="#05080c" opacity=".7"/>';
+  return '<svg class="'+cls+'" viewBox="0 0 360 400" aria-hidden="true"><defs>'+
+  '<linearGradient id="'+cyl+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d1219"/><stop offset=".24" stop-color="#39434f"/><stop offset=".43" stop-color="#9aa5b3"/><stop offset=".58" stop-color="#46505d"/><stop offset=".82" stop-color="#171e27"/><stop offset="1" stop-color="#090d12"/></linearGradient>'+
+  '<linearGradient id="'+pol+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a0e13"/><stop offset=".3" stop-color="#272f39"/><stop offset=".48" stop-color="#4d5764"/><stop offset=".7" stop-color="#1c242e"/><stop offset="1" stop-color="#0b0f14"/></linearGradient>'+
+  '<linearGradient id="'+recv+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#525d6b"/><stop offset=".35" stop-color="#2a333f"/><stop offset=".75" stop-color="#161d26"/><stop offset="1" stop-color="#0d1219"/></linearGradient>'+
+  '<radialGradient id="'+lens+'" cx=".38" cy=".32" r=".9"><stop offset="0" stop-color="#e3f4ff"/><stop offset=".35" stop-color="#4b9cc4"/><stop offset=".68" stop-color="#14486e"/><stop offset="1" stop-color="#04101e"/></radialGradient></defs>'+
+  /* muzzle brake (farthest, smallest, pointing away from viewer) */
+  '<polygon points="163,16 197,16 201,60 159,60" fill="url(#'+cyl+')" stroke="#05080c" stroke-width="1.4"/>'+
+  '<rect x="168" y="22" width="4" height="17" fill="#05080c" opacity=".85"/><rect x="178" y="22" width="4" height="17" fill="#05080c" opacity=".85"/><rect x="188" y="22" width="4" height="17" fill="#05080c" opacity=".85"/>'+
+  '<polygon points="161,36 168,36 168,50 160,50" fill="#05080c" opacity=".8"/><polygon points="199,36 192,36 192,50 200,50" fill="#05080c" opacity=".8"/>'+
+  '<path d="M174 18 L172 56" stroke="rgba(255,255,255,.4)" stroke-width="3"/>'+
+  '<rect x="157" y="56" width="46" height="9" rx="3" fill="url(#'+pol+')" stroke="#05080c"/>'+
+  /* barrel + gas block */
+  '<polygon points="170,64 190,64 195,126 165,126" fill="url(#'+cyl+')"/>'+
+  '<rect x="176" y="94" width="8" height="18" fill="#1a222d"/>'+
+  '<polygon points="160,108 200,108 204,136 156,136" fill="url(#'+pol+')" stroke="#05080c"/>'+
+  /* handguard tapering toward viewer */
+  '<polygon points="148,130 212,130 246,272 114,272" fill="url(#'+pol+')" stroke="#05080c" stroke-width="1.6"/>'+
+  '<polygon points="148,130 164,130 142,272 114,272" fill="#141b24"/>'+
+  '<polygon points="196,130 212,130 246,272 218,272" fill="#232d39"/>'+
+  '<polygon points="164,130 196,130 218,272 142,272" fill="url(#'+cyl+')" opacity=".92"/>'+
+  '<path d="M164 132 L142 270 M196 132 L218 270" stroke="rgba(255,255,255,.28)" stroke-width="1.6"/>'+
+  '<path d="M149 132 L115 270 M211 132 L245 270" stroke="rgba(255,255,255,.14)" stroke-width="1.6"/>'+vents+
+  /* lower rail visible below the scope */
+  '<polygon points="158,236 202,236 211,272 149,272" fill="#10161f"/>'+
+  '<path d="M155 248 L205 248 M152 261 L208 261" stroke="#05080c" stroke-width="5"/>'+
+  /* scope: objective bell far, tube widening toward viewer */
+  '<polygon points="161,118 199,118 210,186 150,186" fill="url(#'+cyl+')" stroke="#05080c" stroke-width="1.3"/>'+
+  '<polygon points="160,84 200,84 204,122 156,122" fill="url(#'+cyl+')" stroke="#05080c" stroke-width="1.3"/>'+
+  '<rect x="157" y="79" width="46" height="10" rx="4" fill="url(#'+pol+')" stroke="#05080c"/>'+
+  '<path d="M172 86 L168 180" stroke="rgba(255,255,255,.35)" stroke-width="4"/>'+
+  '<ellipse cx="215" cy="150" rx="10" ry="15" fill="url(#'+pol+')" stroke="#05080c"/>'+
+  '<path d="M209 140 L221 140 M208 150 L222 150 M209 160 L221 160" stroke="rgba(255,255,255,.3)" stroke-width="1.6"/>'+
+  '<ellipse cx="145" cy="150" rx="7" ry="11" fill="#161e28" stroke="#05080c"/>'+
+  /* eyepiece lens facing the player, crosshair inside */
+  '<circle cx="180" cy="200" r="42" fill="url(#'+pol+')" stroke="#05080c" stroke-width="2"/>'+
+  '<circle cx="180" cy="200" r="38.5" fill="none" stroke="#05080c" stroke-width="5" stroke-dasharray="4 5" opacity=".65"/>'+
+  '<circle cx="180" cy="200" r="32" fill="url(#'+lens+')" stroke="#05080c" stroke-width="2"/>'+
+  '<path d="M180 171 L180 229 M151 200 L209 200" stroke="rgba(8,18,28,.55)" stroke-width="1.6"/>'+
+  '<g fill="rgba(8,18,28,.6)"><circle cx="180" cy="184" r="1.8"/><circle cx="180" cy="216" r="1.8"/><circle cx="164" cy="200" r="1.8"/><circle cx="196" cy="200" r="1.8"/></g>'+
+  '<circle cx="180" cy="200" r="6" fill="#ef4444" opacity=".35"/><circle cx="180" cy="200" r="2.6" fill="#ef4444"/>'+
+  '<ellipse cx="165" cy="183" rx="12" ry="6" transform="rotate(-30 165 183)" fill="#ffffff" opacity=".55"/>'+
+  '<ellipse cx="197" cy="217" rx="7" ry="3.5" transform="rotate(-30 197 217)" fill="#ffffff" opacity=".18"/>'+
+  /* mount + charging handle */
+  '<polygon points="160,234 200,234 204,256 156,256" fill="#121922" stroke="#05080c"/>'+
+  '<rect x="132" y="250" width="96" height="11" rx="5" fill="url(#'+pol+')" stroke="#05080c"/>'+
+  '<rect x="172" y="252" width="16" height="7" rx="2" fill="#05080c" opacity=".7"/>'+
+  /* receiver (nearest, largest) */
+  '<polygon points="126,258 234,258 258,352 102,352" fill="url(#'+recv+')" stroke="#05080c" stroke-width="1.8"/>'+
+  '<polygon points="126,258 150,258 138,352 102,352" fill="rgba(0,0,0,.35)"/>'+
+  '<polygon points="210,258 234,258 258,352 222,352" fill="rgba(255,255,255,.07)"/>'+
+  '<polygon points="150,258 210,258 214,273 146,273" fill="#161d26"/>'+ticks+
+  '<path d="M127 260 L103 350 M233 260 L257 350" stroke="rgba(255,255,255,.22)" stroke-width="1.6"/>'+
+  /* ejection port, forward assist, selector, pins */
+  '<polygon points="216,282 244,286 248,308 218,306" fill="#0a0e13" stroke="rgba(255,255,255,.3)"/>'+
+  '<polygon points="224,290 238,292 239,300 225,299" fill="#b98a3e" opacity=".85"/>'+
+  '<polygon points="246,316 257,322 251,333 242,327" fill="url(#'+pol+')" stroke="#05080c"/>'+
+  '<circle cx="130" cy="318" r="6" fill="#0d1219" stroke="rgba(255,255,255,.35)"/>'+
+  '<path d="M130 318 L117 327" stroke="#0d1219" stroke-width="6" stroke-linecap="round"/>'+
+  '<circle cx="141" cy="292" r="3.5" fill="#0d1219" stroke="rgba(255,255,255,.3)"/><circle cx="222" cy="331" r="3.5" fill="#0d1219" stroke="rgba(255,255,255,.3)"/>'+
+  /* magazine well + magazine + grip, cropped by frame bottom like a real FPS view */
+  '<polygon points="148,338 212,338 220,368 140,368" fill="url(#'+pol+')" stroke="#05080c" stroke-width="1.5"/>'+
+  '<text x="180" y="359" font-size="10.5" letter-spacing="2" fill="#aeb9c6" text-anchor="middle">CAL 5.56</text>'+
+  '<path d="M214 350 Q234 366 227 384" fill="none" stroke="#0d1219" stroke-width="6"/>'+
+  '<polygon points="229,348 253,356 245,400 216,400 221,368" fill="url(#'+pol+')" stroke="#05080c" stroke-width="1.5"/>'+
+  '<path d="M226 372 L248 378 M223 388 L246 394" stroke="rgba(0,0,0,.55)" stroke-width="3"/>'+
+  '<polygon points="154,366 206,366 214,400 146,400" fill="url(#'+pol+')" stroke="#05080c" stroke-width="1.5"/>'+
+  '<path d="M151 379 L209 379 M148 391 L212 391" stroke="rgba(0,0,0,.55)" stroke-width="3"/>'+
+  '<path d="M166 368 L160 400" stroke="rgba(255,255,255,.2)" stroke-width="3"/></svg>';
+}
+
+function sceneSVG(){
+  return '<svg class="hero-scene" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>'+
+  '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26344a"/><stop offset=".55" stop-color="#3a3a3c"/><stop offset=".8" stop-color="#6b4a2f"/><stop offset="1" stop-color="#171310"/></linearGradient></defs>'+
+  '<rect width="600" height="420" fill="url(#sky)"/>'+
+  '<circle cx="478" cy="86" r="34" fill="#e8c39a" opacity=".55"/><circle cx="478" cy="86" r="58" fill="#e8c39a" opacity=".16"/>'+
+  '<ellipse cx="150" cy="90" rx="170" ry="34" fill="#0f1620" opacity=".45"/><ellipse cx="430" cy="140" rx="210" ry="40" fill="#0f1620" opacity=".4"/>'+
+  '<path d="M0 330 L0 210 L54 210 L54 178 L96 178 L96 244 L132 226 L132 330 Z" fill="#10161f"/>'+
+  '<path d="M448 330 L448 196 L492 196 L492 160 L528 176 L528 238 L566 220 L600 238 L600 330 Z" fill="#0d131c"/>'+
+  '<path d="M210 330 L226 262 L252 276 L268 244 L292 330 Z" fill="#141a23"/>'+
+  '<g fill="#f5c97b" opacity=".75"><rect x="22" y="232" width="9" height="12"/><rect x="66" y="200" width="8" height="11"/><rect x="470" y="222" width="8" height="11"/><rect x="540" y="256" width="8" height="11"/></g>'+
+  '<rect y="326" width="600" height="94" fill="#0a0d11"/>'+
+  '<path d="M0 340 L600 326 L600 420 L0 420Z" fill="#11100e"/>'+
+  '<g fill="#f59e0b"><circle cx="96" cy="300" r="2"/><circle cx="512" cy="286" r="2.2"/><circle cx="392" cy="316" r="1.7"/><circle cx="176" cy="322" r="1.6"/></g></svg>';
+}
+function bossSVG(defeated){
+  var lens=defeated?'#1a222d':'url(#bossLens)';
+  var cracks=defeated?'<path d="M60 34 L52 48 L64 56 L54 70 M52 48 L38 44 M64 56 L80 52" stroke="#cbd5e1" stroke-width="1.6" fill="none" opacity=".8"/>':'';
+  return '<svg class="boss-svg" viewBox="0 0 120 100" aria-hidden="true"><defs>'+
+  '<linearGradient id="bossSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8896"/><stop offset=".4" stop-color="#39434f"/><stop offset="1" stop-color="#161d26"/></linearGradient>'+
+  '<radialGradient id="bossLens" cx=".4" cy=".35" r=".85"><stop offset="0" stop-color="#fecaca"/><stop offset=".35" stop-color="#ef4444"/><stop offset="1" stop-color="#450a0a"/></radialGradient></defs>'+
+  '<path d="M28 8 L92 8 L112 34 L104 88 L76 96 L44 96 L16 88 L8 34 Z" fill="url(#bossSteel)" stroke="#05080c" stroke-width="2"/>'+
+  '<path d="M28 8 L60 30 L92 8 M16 88 L44 62 M104 88 L76 62" stroke="rgba(255,255,255,.22)" stroke-width="1.6" fill="none"/>'+
+  '<circle cx="60" cy="52" r="27" fill="#0b1017" stroke="#94a3b8" stroke-width="3"/>'+
+  '<circle cx="60" cy="52" r="19" fill="'+lens+'" stroke="#05080c" stroke-width="2"/>'+
+  (defeated?'':'<circle cx="53" cy="45" r="5" fill="#fff" opacity=".75"/>')+cracks+
+  '<g fill="#cbd5e1"><circle cx="24" cy="22" r="2.6"/><circle cx="96" cy="22" r="2.6"/><circle cx="22" cy="80" r="2.6"/><circle cx="98" cy="80" r="2.6"/></g>'+
+  '<path d="M34 90 h52" stroke="#f59e0b" stroke-width="3" stroke-dasharray="7 5"/></svg>';
+}
+
+
+/* ================= 题目 ================= */
+var STAGES={
+  1:['第 1 关 · 认截线','只找截线，先不判角型'],
+  2:['第 2 关 · 选被截线','截线已给出，剩下哪两条'],
+  3:['第 3 关 · 判角型','同位角 / 内错角 / 同旁内角'],
+  4:['第 4 关 · 完整角名','角的名字要写全'],
+  5:['第 5 关 · 平行条件','添加条件不能乱加'],
+  6:['大魔王 · 原题三空','就是考卷上那道题，完整做一遍']
+};
+
+var QUESTIONS=[
+ /* ---- 关1 认截线 ---- */
+ {s:1,cat:'cut',diag:'orig',hl:[{k:'1',t:'∠1'},{k:'ABC',t:'∠ABC'}],
+  prompt:'∠1 和 ∠ABC 是被哪条直线所截的？只选截线。',
+  opts:['直线 AC','直线 BD','直线 CE'],ans:1,
+  hint:'先找顶点：∠1 的顶点是 C，∠ABC 的顶点是 B。哪条直线同时穿过 B 和 C？AC 只过 C，不过 B。',
+  explain:'两个顶点是 B、C，连起 B、C 的直线是 BD，所以截线是 BD。AC 再显眼，也不过 B，不能当这组角的截线。'},
+ {s:1,cat:'cut',diag:'orig',hl:[{k:'2',t:'∠2'},{k:'BAC',t:'∠BAC'}],
+  prompt:'∠2 和 ∠BAC 是被哪条直线所截的？',
+  opts:['直线 BD','直线 AB','直线 AC'],ans:2,
+  hint:'∠2 的顶点是 C，∠BAC 的顶点是 A。哪条直线同时穿过 A 和 C？',
+  explain:'顶点是 C 和 A，连起 A、C 的就是 AC。这次 AC 真的是截线——是不是截线，看顶点，不看它显不显眼。'},
+ {s:1,cat:'cut',diag:'orig',hl:[{k:'3',t:'∠3'},{k:'ABC',t:'∠ABC'}],
+  prompt:'∠3 和 ∠ABC 是被哪条直线所截的？',
+  opts:['直线 AC','直线 AB','直线 BD'],ans:2,
+  hint:'∠3 的顶点是 C，∠ABC 的顶点是 B。先连两个顶点，再看它在哪条直线上。',
+  explain:'顶点还是 B 和 C，截线还是 BD。换了一组角，方法不变：先连顶点。'},
+ {s:1,cat:'cut',diag:'horiz',hl:[{k:'Mlr',t:'∠1'},{k:'Nul',t:'∠2'}],
+  prompt:'换个图形：∠1 和 ∠2 是被哪条直线所截的？',
+  opts:['直线 PQ','直线 EF','直线 RS'],ans:1,
+  hint:'∠1 的顶点是 M，∠2 的顶点是 N。哪条直线同时穿过 M 和 N？',
+  explain:'顶点 M、N 都在直线 EF 上，截线是 EF。PQ、RS 是被它截的两条线。'},
+ {s:1,cat:'cut',diag:'vert',hl:[{k:'Mur',t:'∠1'},{k:'Nur',t:'∠2'}],
+  prompt:'图形转了个方向：∠1 和 ∠2 是被哪条直线所截的？',
+  opts:['直线 AB','直线 CD','直线 EF'],ans:2,
+  hint:'别管方向。∠1 顶点 M，∠2 顶点 N，哪条线同时穿过 M 和 N？',
+  explain:'M、N 都在斜线 EF 上，截线是 EF。图形怎么转，先连顶点的方法不变。'},
+
+ /* ---- 关2 被截线 ---- */
+ {s:2,cat:'cut',diag:'orig',hl:[{k:'1',t:'∠1'},{k:'ABC',t:'∠ABC'}],
+  prompt:'∠1 和 ∠ABC 的截线是 BD。那么被截的两条直线是哪两条？',
+  opts:['AB 和 AC','AB 和 CE','CE 和 AC'],ans:1,
+  hint:'截线 BD 定了，剩下参与的线：∠ABC 的另一边在 AB 上，∠1 的另一边在 CE 上。',
+  explain:'被截线是 AB 和 CE。AC 根本没参与这组角，别因为它显眼就选它。'},
+ {s:2,cat:'cut',diag:'orig',hl:[{k:'3',t:'∠3'},{k:'ABC',t:'∠ABC'}],
+  prompt:'∠3 和 ∠ABC 的截线是 BD。被截的两条直线是哪两条？',
+  opts:['AB 和 BC','AB 和 AC','AC 和 CE'],ans:1,
+  hint:'BC 就在截线 BD 上，它是截线的一部分，不可能是被截线。∠3 的另一边在哪条线上？',
+  explain:'被截线是 AB 和 AC。BC 在截线 BD 上，选 AB 和 BC 就把截线自己选进去了。'},
+ {s:2,cat:'cut',diag:'orig',hl:[{k:'2',t:'∠2'},{k:'BAC',t:'∠BAC'}],
+  prompt:'∠2 和 ∠BAC 的截线是 AC。被截的两条直线是哪两条？',
+  opts:['AB 和 CE','AB 和 BD','CE 和 BD'],ans:0,
+  hint:'截线是 AC，剩下：∠BAC 的另一边在 AB 上，∠2 的另一边在 CE 上。',
+  explain:'被截线是 AB 和 CE，截线 AC 把它们截出 ∠BAC 和 ∠2。'},
+ {s:2,cat:'cut',diag:'horiz',hl:[{k:'Mlr',t:'∠1'},{k:'Nul',t:'∠2'}],
+  prompt:'∠1 和 ∠2 的截线是 EF。被截的两条直线是哪两条？',
+  opts:['PQ 和 EF','RS 和 EF','PQ 和 RS'],ans:2,
+  hint:'EF 已经是截线了，被截线是剩下的两条横线。',
+  explain:'被截线是 PQ 和 RS，EF 是截线。截线不能同时又是被截线。'},
+
+ /* ---- 关3 判角型 ---- */
+ {s:3,cat:'type',diag:'orig',hl:[{k:'1',t:'∠1'},{k:'ABC',t:'∠ABC'}],
+  prompt:'AB、CE 被 BD 所截。∠1 和 ∠ABC 是什么角？',
+  opts:['内错角','同旁内角','同位角'],ans:2,
+  hint:'看位置：两个角都在截线 BD 的上方，在各自被截线的同一侧，方向一致，像字母 F。',
+  explain:'同位角。两个角在截线同侧、被截线同方向，位置“同位”，像 F 型。'},
+ {s:3,cat:'type',diag:'orig',hl:[{k:'2',t:'∠2'},{k:'BAC',t:'∠BAC'}],
+  prompt:'AB、CE 被 AC 所截。∠2 和 ∠BAC 是什么角？',
+  opts:['同位角','内错角','同旁内角'],ans:1,
+  hint:'两个角都在 AB 与 CE 之间，又在截线 AC 的两侧，一左一右错开，像字母 Z。',
+  explain:'内错角。“内”是在两条被截线之间，“错”是在截线两侧，像 Z 型。'},
+ {s:3,cat:'type',diag:'orig',hl:[{k:'3',t:'∠3'},{k:'ABC',t:'∠ABC'}],
+  prompt:'AB、AC 被 BD 所截。∠3 和 ∠ABC 是什么角？',
+  opts:['同位角','内错角','同旁内角'],ans:2,
+  hint:'两个角都在截线 BD 的同一侧（上方），又都在 AB 与 AC 之间。想想“同旁”和“内”各指什么。',
+  explain:'同旁内角。“同旁”是截线同一侧，“内”是在两条被截线之间，像 U 型。'},
+ {s:3,cat:'type',diag:'horiz',hl:[{k:'Mlr',t:'∠1'},{k:'Nul',t:'∠2'}],
+  prompt:'PQ、RS 被 EF 所截。∠1 和 ∠2 是什么角？',
+  opts:['内错角','同位角','同旁内角'],ans:0,
+  hint:'两个角都在 PQ 与 RS 之间，在截线 EF 的两侧错开。',
+  explain:'内错角，Z 型。在两条被截线之间、截线两侧。'},
+ {s:3,cat:'type',diag:'horiz',hl:[{k:'Mlr',t:'∠1'},{k:'Nur',t:'∠2'}],
+  prompt:'PQ、RS 被 EF 所截。∠1 和 ∠2 是什么角？',
+  opts:['同位角','同旁内角','内错角'],ans:1,
+  hint:'两个角都在 PQ 与 RS 之间，又都在截线 EF 的右侧。',
+  explain:'同旁内角，U 型。在两条被截线之间、截线同一侧。'},
+
+ /* ---- 关4 角名 ---- */
+ {s:4,cat:'name',diag:'triDE',hl:[{k:'B',t:'∠B'},{k:'ADE',t:'?'}],
+  prompt:'△ABC 中，D 在 AB 上，E 在 AC 上，DE 在三角形内。与 ∠B 是同位角的角，完整写法是哪个？',
+  opts:['∠D','∠ADE','∠EDB'],ans:1,
+  hint:'D 处不止一个角，只写 ∠D 老师不知道你指哪个。要写三个字母，顶点 D 在中间；与 ∠B 同方向的是靠 A 的那个。',
+  explain:'∠ADE。三个字母写全：顶点 D 在中间，两边是 DA 和 DE。只写 ∠D 是不完整的。'},
+ {s:4,cat:'name',diag:'triDE',hl:[{k:'C',t:'∠C'},{k:'AED',t:'?'}],
+  prompt:'还是这个图。与 ∠C 是同位角的角，完整写法是哪个？',
+  opts:['∠E','∠DEC','∠AED'],ans:2,
+  hint:'E 处也有两个角，不能只写 ∠E。与 ∠C 同方向的是靠 A 的那个，顶点 E 写在中间。',
+  explain:'∠AED。顶点 E 在中间，两边是 EA 和 ED。∠DEC 是它的邻补角，不是同位角。'},
+ {s:4,cat:'name',diag:'triDE',hl:[{k:'AED',t:'∠AED'},{k:'DEC',t:'?'}],
+  prompt:'∠AED 的邻补角（和它拼成一个平角的角）是哪个？',
+  opts:['∠DEC','∠ADE','∠C'],ans:0,
+  hint:'E 在直线 AC 上，A—E—C 是一条直线。∠AED 旁边、和它拼成平角的那个角在 E 处另一侧。',
+  explain:'∠DEC。它和 ∠AED 在直线 AC 上拼成平角，互为邻补角。'},
+
+ /* ---- 关5 平行条件 ---- */
+ {s:5,cat:'parallel',diag:'quad',hl:[{k:'BCD',t:'∠BCD'},{k:'DBA',t:'∠DBA'}],
+  prompt:'有人说：由 ∠BCD = ∠DBA，可以推出 BC ∥ AD。对吗？',
+  opts:['对，它们是内错角','对，它们是同位角','不对，这两个角不是 BC、AD 被一条截线截出的角'],ans:2,
+  hint:'要证 BC ∥ AD，先找 BC、AD 被哪条截线截出的角。∠BCD 和 ∠DBA 是这样的一对吗？',
+  explain:'不对。∠BCD、∠DBA 不是 BC 与 AD 被同一条截线截出的角，相等也推不出 BC ∥ AD。要证 BC ∥ AD，可以找 BD 截出的 ∠ADB 与 ∠DBC。'},
+ {s:5,cat:'parallel',diag:'quad',hl:[{k:'ADB',t:'∠ADB'},{k:'DBC',t:'∠DBC'}],
+  prompt:'图中已知 ∠ABD = ∠CDB。要证明 BC ∥ AD，需要再添加哪个条件？',
+  opts:['∠BCD = ∠DBA','∠ADB = ∠DBC','∠ABD = ∠CDB'],ans:1,
+  hint:'BC、AD 被对角线 BD 所截，找 BD 两侧错开的那对角。注意：已知的条件不能再当新条件添加。',
+  explain:'添加 ∠ADB = ∠DBC。它们是 BC、AD 被 BD 截出的内错角，相等则 BC ∥ AD。∠ABD = ∠CDB 已经是已知，重复添加不算新条件。'},
+ {s:5,cat:'parallel',diag:'quad',hl:[{k:'ABD',t:'∠ABD'},{k:'CDB',t:'∠CDB'}],
+  prompt:'已知 ∠ABD = ∠CDB。同学把“∠ABD = ∠CDB”当作新添加的条件，去证明 BC ∥ AD。问题出在哪？',
+  opts:['没问题，可以这样加','不行：它本来就是已知，重复写不算添加；而且它说明的是 AB ∥ CD','不行：因为它们是同位角'],ans:1,
+  hint:'添加条件必须是题目没给的新条件。再想想：∠ABD 与 ∠CDB 是哪两条线被 BD 截出的内错角？',
+  explain:'它已经是已知，不能再当添加条件；而且这对内错角说明的是 AB ∥ CD，不是 BC ∥ AD。'}
+];
+
+/* ---- 大魔王:原题三空 ---- */
+var BOSS=[
+ {hl:[{k:'1',t:'∠1'},{k:'ABC',t:'∠ABC'}],
+  sentence:['∠1 和 ∠ABC 是直线 AB、CE 被直线 ',0,' 所截形成的 ',1,' 角。'],
+  parts:[
+    {label:'空 1 · 截线',opts:['AC','BD','CE'],ans:1,cat:'cut',
+     hint:'截线选错了：∠1 顶点 C，∠ABC 顶点 B，哪条线同时过 B、C？'},
+    {label:'空 2 · 角型',opts:['同位','内错','同旁内'],ans:0,cat:'type',
+     hint:'角型选错了：两个角都在 BD 上方、方向一致，像 F 型。'}
+  ],
+  explain:'∠1 和 ∠ABC 是直线 AB、CE 被直线 BD 所截形成的同位角。顶点 B、C 连成的 BD 才是截线。'},
+ {hl:[{k:'2',t:'∠2'},{k:'BAC',t:'∠BAC'}],
+  sentence:['∠2 和 ∠BAC 是直线 CE 和 AB 被直线 ',0,' 所截形成的 ',1,' 角。'],
+  parts:[
+    {label:'空 1 · 截线',opts:['BD','AC','AB'],ans:1,cat:'cut',
+     hint:'截线选错了：∠2 顶点 C，∠BAC 顶点 A，连 A、C 是哪条线？'},
+    {label:'空 2 · 角型',opts:['同位','同旁内','内错'],ans:2,cat:'type',
+     hint:'角型选错了：两角在 AB 与 CE 之间、截线两侧错开，像 Z 型。'}
+  ],
+  explain:'∠2 和 ∠BAC 是直线 CE 和 AB 被直线 AC 所截形成的内错角。这一组 AC 确实是截线，因为它过两个顶点 A、C。'},
+ {hl:[{k:'3',t:'∠3'},{k:'ABC',t:'∠ABC'}],
+  sentence:['∠3 和 ∠ABC 是直线 ',0,' 被直线 ',1,' 所截形成的 ',2,' 角。'],
+  parts:[
+    {label:'空 1 · 被截线',opts:['AB 和 BC','AC 和 CE','AB 和 AC'],ans:2,cat:'cut',
+     hint:'被截线选错了：BC 在截线上，不能选。∠3 的另一边在 AC 上，∠ABC 的另一边在 AB 上。'},
+    {label:'空 2 · 截线',opts:['AC','BD','AB'],ans:1,cat:'cut',
+     hint:'截线选错了：∠3 顶点 C，∠ABC 顶点 B，同时过 B、C 的是哪条线？'},
+    {label:'空 3 · 角型',opts:['同位','内错','同旁内'],ans:2,cat:'type',
+     hint:'角型选错了：两角都在截线同一侧、又在两条被截线之间，像 U 型。'}
+  ],
+  explain:'∠3 和 ∠ABC 是直线 AB 和 AC 被直线 BD 所截形成的同旁内角。截线看顶点 B、C，被截线是剩下的 AB、AC。'}
+];
+
+var LAYERS={
+  cut:{name:'认截线 / 被截线',advice:'卡在第一步：先找两个角的顶点，连起两个顶点的线就是截线，剩下的两条才是被截线。不要一看见显眼的边就选它。'},
+  type:{name:'判角型',advice:'截线能认了，角型还要练：同位像 F、内错像 Z、同旁内像 U。先说清“在截线同侧还是两侧、在不在两条被截线之间”，再下结论。'},
+  name:{name:'角名写法',advice:'角名要写完整：三个字母，顶点写在中间。D、E 处都不止一个角，只写 ∠D、∠E 老师看不懂指哪个。'},
+  parallel:{name:'平行条件',advice:'添加平行条件时，先确认要证哪两条线平行，再找它们被截线截出的角；题目已经给的已知不能再当新条件添加。'}
+};
+
+/* ================= 状态 ================= */
+var TOTAL=QUESTIONS.length+BOSS.length;
+var state=null;
+var soundOn=true,audioCtx=null;
+
+function sfx(kind){
+  if(!soundOn)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    var t=audioCtx.currentTime;
+    /* gunshot: filtered noise crack + low thump */
+    var dur=.22,buf=audioCtx.createBuffer(1,audioCtx.sampleRate*dur,audioCtx.sampleRate),d=buf.getChannelData(0);
+    for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.2);
+    var src=audioCtx.createBufferSource();src.buffer=buf;
+    var f=audioCtx.createBiquadFilter();f.type='lowpass';
+    f.frequency.setValueAtTime(5200,t);f.frequency.exponentialRampToValueAtTime(420,t+.16);
+    var g=audioCtx.createGain();g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start(t);
+    var o=audioCtx.createOscillator(),og=audioCtx.createGain();
+    o.type='sine';o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(45,t+.18);
+    og.gain.setValueAtTime(.35,t);og.gain.exponentialRampToValueAtTime(.001,t+.2);
+    o.connect(og);og.connect(audioCtx.destination);o.start(t);o.stop(t+.21);
+    if(kind==='hit'){
+      var m=audioCtx.createOscillator(),mg=audioCtx.createGain();
+      m.type='triangle';m.frequency.setValueAtTime(1900,t+.03);m.frequency.exponentialRampToValueAtTime(1250,t+.16);
+      mg.gain.setValueAtTime(.12,t+.03);mg.gain.exponentialRampToValueAtTime(.001,t+.2);
+      m.connect(mg);mg.connect(audioCtx.destination);m.start(t+.03);m.stop(t+.21);
+    }else if(kind==='miss'){
+      var r=audioCtx.createOscillator(),rg=audioCtx.createGain();
+      r.type='sine';r.frequency.setValueAtTime(2600,t+.04);r.frequency.exponentialRampToValueAtTime(900,t+.24);
+      rg.gain.setValueAtTime(.05,t+.04);rg.gain.exponentialRampToValueAtTime(.001,t+.26);
+      r.connect(rg);rg.connect(audioCtx.destination);r.start(t+.04);r.stop(t+.27);
+    }
+  }catch(e){}
+}
+function shootFX(targetEl){
+  var fx=document.getElementById('fx'),rifle=document.getElementById('rifleFx');
+  if(rifle){rifle.classList.remove('recoil');void rifle.offsetWidth;rifle.classList.add('recoil');}
+  app.classList.remove('screen-shake');void app.offsetWidth;app.classList.add('screen-shake');
+  if(!fx||!targetEl)return;
+  var r=targetEl.getBoundingClientRect();
+  var tx=r.left+r.width/2,ty=r.top+r.height/2;
+  /* muzzle is now at the top-center of the first-person rifle, pointing forward */
+  var mx=window.innerWidth/2,my=window.innerHeight-112;
+  if(rifle){var rr=rifle.getBoundingClientRect();mx=rr.left+rr.width/2;my=rr.top+rr.height*.04;}
+  var ang=Math.atan2(ty-my,tx-mx),cos=Math.cos(ang),sin=Math.sin(ang);
+  var star='',k,a,rad;
+  for(k=0;k<16;k++){a=k*Math.PI/8;rad=k%2?15:44;
+    star+=(mx+Math.cos(a)*rad).toFixed(0)+','+(my+Math.sin(a)*rad).toFixed(0)+' ';}
+  var spike=(mx+cos*88).toFixed(0)+','+(my+sin*88).toFixed(0)+' '+
+            (mx-sin*8).toFixed(0)+','+(my+cos*8).toFixed(0)+' '+
+            (mx+sin*8).toFixed(0)+','+(my-cos*8).toFixed(0);
+  fx.innerHTML='<svg width="100%" height="100%">'+
+    '<line x1="'+mx+'" y1="'+my+'" x2="'+tx+'" y2="'+ty+'" stroke="#f97316" stroke-width="5" opacity=".35" stroke-linecap="round"/>'+
+    '<line x1="'+mx+'" y1="'+my+'" x2="'+tx+'" y2="'+ty+'" stroke="#fde68a" stroke-width="2.2" opacity=".95" stroke-linecap="round"/>'+
+    '<polygon points="'+spike+'" fill="#fde68a" opacity=".9"/>'+
+    '<polygon points="'+star+'" fill="#f97316" opacity=".85"/>'+
+    '<circle cx="'+mx+'" cy="'+my+'" r="13" fill="#fff7ed" opacity=".95"/></svg>';
+  setTimeout(function(){fx.innerHTML='';},190);
+}
+var CROSS='<svg class="cross" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="18" cy="18" r="11"/><path d="M18 1v9M18 26v9M1 18h9M26 18h9"/><path d="M14 18h2M20 18h2M18 14v2M18 20v2" stroke-width="2"/><circle cx="18" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg>';
+function burst(el,big){
+  if(!el)return;
+  var colors=['#fff7ed','#fde68a','#f59e0b','#f97316','#ef4444'],n=big?26:16;
+  for(var i=0;i<n;i++){
+    var p=document.createElement('span');p.className='particle';
+    var ang=Math.random()*Math.PI*2,dist=(big?70:48)+Math.random()*55;
+    p.style.setProperty('--dx',(Math.cos(ang)*dist).toFixed(0)+'px');
+    p.style.setProperty('--dy',(Math.sin(ang)*dist*.7).toFixed(0)+'px');
+    p.style.setProperty('--rot',(ang*180/Math.PI).toFixed(0)+'deg');
+    p.style.background=colors[i%colors.length];
+    el.appendChild(p);
+    (function(node){setTimeout(function(){node.remove();},720);})(p);
+  }
+}
+function floatScore(el,text){
+  if(!el)return;
+  var s=document.createElement('span');s.className='float-score';s.textContent=text;
+  el.appendChild(s);setTimeout(function(){s.remove();},950);
+}
+function freshState(name){
+  return {name:name||'',idx:0,attempt:0,pts:0,locked:false,combo:0,bestCombo:0,ammoSpent:0,
+    layers:{cut:{first:0,total:0},type:{first:0,total:0},name:{first:0,total:0},parallel:{first:0,total:0}},
+    review:[],firstTryCount:0,bossPicks:[],bossLocked:[],bossAttempt:0};
+}
+var app=document.getElementById('app');
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+/* ================= 开始页 ================= */
+function renderStart(){
+  document.body.classList.remove('in-game');
+  app.innerHTML=
+  '<section class="hero">'+sceneSVG()+'<div class="hero-inner">'+bossSVG(false)+
+    '<h1>截线大魔王<br>深度闯关</h1>'+
+    '<p>同位角、内错角、同旁内角——写实射击版，直接打到考题深度。<br>准星瞄准选项，点下去就是开火：先清小关，最后打原题 BOSS。</p>'+
+    rifleSVG('hero','hero-rifle')+
+  '</div></section>'+
+  '<section class="card"><h2>打魔王的口诀：先连顶点</h2><div class="steps">'+
+    '<div class="step"><div class="n">1</div><div><b>找顶点</b><span>两个角的顶点分别在哪？</span></div></div>'+
+    '<div class="step"><div class="n">2</div><div><b>连顶点 = 截线</b><span>同时穿过两个顶点的那条线，就是截线。</span></div></div>'+
+    '<div class="step"><div class="n">3</div><div><b>剩下两条 = 被截线</b><span>然后再看位置，判同位 / 内错 / 同旁内。</span></div></div>'+
+  '</div>'+
+  '<div class="trap"><b>魔王的陷阱：</b>不要一看见三角形那条显眼的边就选它当截线。它过不过两个顶点？不过，就不是。过了，才是。</div>'+
+  '<div class="name-row"><label for="pname">你的名字（选填，会写在成绩单上）</label>'+
+  '<input id="pname" type="text" maxlength="12" placeholder="例如：小明" autocomplete="off"></div>'+
+  '<button class="big-btn" id="startBtn">装弹出发</button>'+
+  '<p class="meta-line">共 '+TOTAL+' 个目标 · 每题 2 发子弹，脱靶有提示再补一枪 · 连对攒连击 · 结尾成绩单截图发给老师</p>'+
+  '</section>';
+  document.getElementById('startBtn').addEventListener('click',function(){
+    state=freshState(document.getElementById('pname').value.trim());
+    renderQuestion();
+    window.scrollTo(0,0);
+  });
+}
+
+/* ================= 通用头部 ================= */
+
+var ZONES=[['截线',5],['被截线',4],['角型',5],['角名',3],['平行',3],['BOSS',3]];
+function ammoHTML(){
+  var spent=Math.min(2,state.ammoSpent||0);
+  return '<span class="bullet'+(spent>=1?' spent':'')+'"></span><span class="bullet'+(spent>=2?' spent':'')+'"></span>';
+}
+function headerHTML(stage){
+  var pct=Math.round(state.idx/TOTAL*100),start=0,zones='';
+  ZONES.forEach(function(z,i){
+    var done=Math.max(0,Math.min(z[1],state.idx-start));
+    var cls=i+1===stage?'now':(done>=z[1]?'done':'');
+    zones+='<div class="zone '+cls+'"><div class="zbar"><i style="width:'+Math.round(done/z[1]*100)+'%"></i></div>'+z[0]+(done>=z[1]?' ✓':'')+'</div>';
+    start+=z[1];
+  });
+  return '<div class="topbar"><div class="stage-tag">'+STAGES[stage][0]+
+    '<small>'+STAGES[stage][1]+'</small></div>'+
+    '<div class="score-chip">战绩 '+state.pts+' / '+(TOTAL*2)+'</div></div>'+
+    '<div class="hud"><span class="chip'+(state.combo>=3?' hot':'')+'" id="comboChip">连击 ×'+state.combo+'</span>'+
+    '<span class="chip">子弹 <span id="ammoBox" style="display:inline-flex;gap:4px">'+ammoHTML()+'</span></span>'+
+    '<button class="chip" id="soundBtn" type="button">音效：'+(soundOn?'开':'关')+'</button></div>'+
+    '<div class="progress"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="progress-label">清图进度：第 '+(state.idx+1)+' / '+TOTAL+' 个目标</div>'+
+    '<div class="zones">'+zones+'</div>';
+}
+function updateHUD(){
+  var c=document.getElementById('comboChip');
+  if(c){c.textContent='连击 ×'+state.combo;c.classList.toggle('hot',state.combo>=3);}
+  var a=document.getElementById('ammoBox');if(a)a.innerHTML=ammoHTML();
+  refreshScore();
+}
+function bindSound(){
+  var b=document.getElementById('soundBtn');
+  if(b)b.addEventListener('click',function(){soundOn=!soundOn;b.textContent='音效：'+(soundOn?'开':'关');});
+}
+function legendHTML(hl){
+  if(hl.length<2)return '';
+  return '<div class="legend"><span><i style="background:rgba(245,158,11,.7)"></i>第一个角</span>'+
+         '<span><i style="background:rgba(20,184,166,.65)"></i>第二个角</span></div>';
+}
+
+/* ================= 普通题 ================= */
+function renderQuestion(){
+  if(state.idx>=QUESTIONS.length){renderBoss();return;}
+  var q=QUESTIONS[state.idx];
+  state.attempt=0;state.locked=false;state.ammoSpent=0;
+  document.body.classList.add('in-game');
+  var opts=q.opts.map(function(o,i){
+    return '<button class="opt" data-i="'+i+'"><span class="letter">'+'ABC'[i]+'</span><span>'+esc(o)+'</span>'+CROSS+'</button>';
+  }).join('');
+  app.innerHTML=headerHTML(q.s)+
+    '<div class="diagram-card">'+diagramSVG(q.diag,q.hl)+legendHTML(q.hl)+'</div>'+
+    '<p class="prompt">'+esc(q.prompt)+'</p>'+
+    '<div class="options">'+opts+'</div>'+
+    '<div class="feedback" id="fb" aria-live="polite"></div>'+
+    '<button class="next-btn" id="nextBtn">下一题 →</button>';
+  bindSound();
+  var btns=app.querySelectorAll('.opt');
+  btns.forEach(function(b){b.addEventListener('click',function(){pickOption(q,btns,+b.dataset.i);});});
+  document.getElementById('nextBtn').addEventListener('click',next);
+}
+function showFeedback(kind,head,text){
+  var fb=document.getElementById('fb');
+  fb.className='feedback show '+kind;
+  fb.innerHTML='<b class="head">'+head+'</b>'+esc(text);
+}
+function pickOption(q,btns,i){
+  if(state.locked||btns[i].disabled)return;
+  var first=(state.attempt===0);
+  state.ammoSpent++;
+  shootFX(btns[i]);
+  if(first){
+    state.layers[q.cat].total++;
+    if(i===q.ans){state.layers[q.cat].first++;state.firstTryCount++;}
+    else state.review.push({title:q.prompt,answer:q.opts[q.ans],explain:q.explain});
+  }
+  if(i===q.ans){
+    state.locked=true;
+    state.pts+=first?2:1;
+    if(first){state.combo++;state.bestCombo=Math.max(state.bestCombo,state.combo);}
+    btns[i].classList.add('right');
+    btns.forEach(function(b){b.disabled=true;});
+    sfx('hit');burst(btns[i],state.combo>=3);floatScore(btns[i],'+'+(first?2:1));
+    showFeedback('good',first?('命中！一枪打中'+(state.combo>=2?' · 连击 ×'+state.combo+'！':'')):'命中！第二枪打中',q.explain);
+    document.getElementById('nextBtn').classList.add('show');
+  }else if(first){
+    state.attempt=1;state.combo=0;
+    btns[i].classList.add('wrong','shake');btns[i].disabled=true;
+    sfx('miss');
+    showFeedback('hint','脱靶了，还剩 1 发子弹。提示：',q.hint);
+  }else{
+    state.locked=true;state.combo=0;
+    btns[i].classList.add('wrong','shake');
+    btns[q.ans].classList.add('right');
+    btns.forEach(function(b){b.disabled=true;});
+    sfx('miss');
+    showFeedback('bad','子弹打光了。正确答案是「'+q.opts[q.ans]+'」',q.explain);
+    document.getElementById('nextBtn').classList.add('show');
+  }
+  updateHUD();
+}
+function refreshScore(){
+  var chip=app.querySelector('.score-chip');
+  if(chip)chip.textContent='战绩 '+state.pts+' / '+(TOTAL*2);
+}
+function next(){
+  state.idx++;
+  if(state.idx<TOTAL)renderQuestion();else renderReport();
+  window.scrollTo(0,0);
+}
+
+/* ================= 大魔王 ================= */
+function renderBoss(){
+  var b=BOSS[state.idx-QUESTIONS.length];
+  state.bossAttempt=0;state.ammoSpent=0;state.locked=false;
+  document.body.classList.add('in-game');
+  state.bossPicks=b.parts.map(function(){return -1;});
+  state.bossLocked=b.parts.map(function(){return false;});
+  drawBoss(b);
+}
+function bossSentence(b){
+  return b.sentence.map(function(seg){
+    if(typeof seg==='string')return esc(seg);
+    var pick=state.bossPicks[seg];
+    return '<span class="blank">'+(pick<0?'____':esc(b.parts[seg].opts[pick]))+'</span>';
+  }).join('');
+}
+function drawBoss(b){
+  var parts=b.parts.map(function(p,pi){
+    var opts=p.opts.map(function(o,oi){
+      var cls='opt'+(state.bossPicks[pi]===oi?' picked':'');
+      return '<button class="'+cls+'" data-p="'+pi+'" data-i="'+oi+'"'+(state.bossLocked[pi]?' disabled':'')+'>'+esc(o)+'</button>';
+    }).join('');
+    return '<div class="part" id="part'+pi+'"><h3>'+p.label+'</h3><div class="options">'+opts+'</div></div>';
+  }).join('');
+  app.innerHTML=headerHTML(6)+
+    '<div class="boss-banner" id="bossBanner">'+bossSVG(false)+'<div style="flex:1"><b>BOSS 现身：原题三空</b><span>直线 BD 上有一点 C。选好每个空，开火打掉它的血条。</span>'+
+    '<div class="boss-hp"><span class="hp-label" id="bossHpText">BOSS 血量 '+(TOTAL-state.idx)+' / 3</span><div class="hp-bar"><i id="bossHpFill" style="width:'+Math.round((TOTAL-state.idx)/3*100)+'%"></i></div></div></div></div>'+
+    '<div class="diagram-card">'+diagramSVG('orig',b.hl)+legendHTML(b.hl)+'</div>'+
+    '<p class="prompt" id="bossSentence">'+bossSentence(b)+'</p>'+
+    parts+
+    '<div class="feedback" id="fb" aria-live="polite"></div>'+
+    '<button class="big-btn" id="submitBtn">开火</button>'+
+    '<button class="next-btn" id="nextBtn">'+(state.idx===TOTAL-1?'看成绩单 →':'下一空 →')+'</button>';
+  bindSound();
+  app.querySelectorAll('.part .opt').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var pi=+btn.dataset.p;
+      if(state.bossLocked[pi])return;
+      state.bossPicks[pi]=+btn.dataset.i;
+      app.querySelectorAll('#part'+pi+' .opt').forEach(function(x){x.classList.remove('picked');});
+      btn.classList.add('picked');
+      document.getElementById('bossSentence').innerHTML=bossSentence(b);
+    });
+  });
+  document.getElementById('submitBtn').addEventListener('click',function(){submitBoss(b);});
+  document.getElementById('nextBtn').addEventListener('click',next);
+}
+function submitBoss(b){
+  if(state.bossPicks.some(function(p){return p<0;})){
+    showFeedback('hint','还有空没选','每个空都选好，再提交。');
+    return;
+  }
+  var first=(state.bossAttempt===0);
+  state.ammoSpent++;
+  shootFX(document.getElementById('bossBanner'));
+  var wrongParts=[];
+  b.parts.forEach(function(p,pi){
+    var ok=state.bossPicks[pi]===p.ans;
+    if(first){
+      state.layers[p.cat].total++;
+      if(ok)state.layers[p.cat].first++;
+    }
+    if(!ok)wrongParts.push(pi);
+  });
+  if(first&&wrongParts.length===0){state.firstTryCount++;state.combo++;state.bestCombo=Math.max(state.bestCombo,state.combo);}
+  if(wrongParts.length>0)state.combo=0;
+  if(first&&wrongParts.length>0){
+    state.review.push({title:'大魔王原题：'+b.sentence.filter(function(s){return typeof s==='string';}).join('____'),
+      answer:b.explain.split('。')[0]+'。',explain:b.explain});
+  }
+  if(wrongParts.length===0){
+    state.pts+=first?2:1;
+    b.parts.forEach(function(p,pi){
+      state.bossLocked[pi]=true;
+      document.getElementById('part'+pi).classList.add('part-right');
+      app.querySelectorAll('#part'+pi+' .opt').forEach(function(x){
+        x.disabled=true;if(+x.dataset.i===p.ans)x.classList.add('right');
+      });
+    });
+    sfx('hit');burst(document.getElementById('bossBanner'),true);floatScore(document.getElementById('bossBanner'),'+'+(first?2:1));
+    dropBossHp();
+    showFeedback('good',first?('命中 BOSS！一枪打穿'+(state.combo>=2?' · 连击 ×'+state.combo+'！':'')):'命中 BOSS！血条掉一格',b.explain);
+    document.getElementById('submitBtn').style.display='none';
+    document.getElementById('nextBtn').classList.add('show');
+  }else if(first){
+    state.bossAttempt=1;
+    var hints=wrongParts.map(function(pi){
+      document.getElementById('part'+pi).classList.add('part-wrong');
+      return b.parts[pi].hint;
+    });
+    b.parts.forEach(function(p,pi){
+      if(wrongParts.indexOf(pi)<0){
+        state.bossLocked[pi]=true;
+        document.getElementById('part'+pi).classList.add('part-right');
+        app.querySelectorAll('#part'+pi+' .opt').forEach(function(x){x.disabled=true;});
+      }
+    });
+    sfx('miss');
+    var banner=document.getElementById('bossBanner');
+    banner.classList.remove('shake');void banner.offsetWidth;banner.classList.add('shake');
+    showFeedback('hint','BOSS 闪开了！标红的空选错了，还剩一次开火机会：',hints.join(' '));
+  }else{
+    b.parts.forEach(function(p,pi){
+      state.bossPicks[pi]=p.ans;state.bossLocked[pi]=true;
+      var part=document.getElementById('part'+pi);
+      part.classList.remove('part-wrong');part.classList.add('part-right');
+      app.querySelectorAll('#part'+pi+' .opt').forEach(function(x){
+        x.disabled=true;x.classList.toggle('right',+x.dataset.i===p.ans);
+        x.classList.toggle('picked',+x.dataset.i===p.ans);
+      });
+    });
+    document.getElementById('bossSentence').innerHTML=bossSentence(b);
+    sfx('miss');dropBossHp();
+    showFeedback('bad','子弹打光了，正确答案看上面',b.explain);
+    document.getElementById('submitBtn').style.display='none';
+    document.getElementById('nextBtn').classList.add('show');
+  }
+  updateHUD();
+}
+function dropBossHp(){
+  var left=TOTAL-state.idx-1;
+  var fill=document.getElementById('bossHpFill'),txt=document.getElementById('bossHpText');
+  if(fill)fill.style.width=Math.round(left/3*100)+'%';
+  if(txt)txt.textContent=left>0?('BOSS 血量 '+left+' / 3'):'BOSS 已被击毁';
+}
+
+/* ================= 成绩单 ================= */
+function renderReport(){
+  document.body.classList.remove('in-game');
+  var pct=Math.round(state.pts/(TOTAL*2)*100);
+  var stars=pct>=90?3:pct>=70?2:pct>=50?1:0;
+  var starStr='★★★'.slice(0,stars)+'☆☆☆'.slice(0,3-stars);
+  var order=['cut','type','name','parallel'];
+  var rows=order.map(function(k){
+    var L=state.layers[k];
+    var p=L.total?Math.round(L.first/L.total*100):100;
+    var tag=p>=85?['稳了','#4ade80']:p>=60?['还要练','#fbbf24']:['卡在这里','#f87171'];
+    return {k:k,p:p,html:'<div class="layer"><div class="row"><b>'+LAYERS[k].name+'</b>'+
+      '<span>一次答对 '+L.first+'/'+L.total+' · <span class="tag" style="color:'+tag[1]+'">'+tag[0]+'</span></span></div>'+
+      '<div class="bar"><i style="width:'+p+'%;background:'+tag[1]+'"></i></div></div>'};
+  });
+  var weakest=rows.slice().sort(function(a,b){return a.p-b.p;})[0];
+  var diagnosis=weakest.p>=85
+    ? '四层都稳了：认截线、判角型、写角名、加平行条件都没卡住。大魔王已被击败，可以挑战下一道综合题了。'
+    : '最卡的一层是<b>「'+LAYERS[weakest.k].name+'」</b>。'+LAYERS[weakest.k].advice;
+  var today=new Date();
+  var dateStr=today.getFullYear()+' 年 '+(today.getMonth()+1)+' 月 '+today.getDate()+' 日';
+  var reviewHTML=state.review.length
+    ? '<section class="review"><h2>错题回顾（第一次没答对的）</h2>'+state.review.map(function(r){
+        return '<div class="review-item"><b>'+esc(r.title)+'</b><span class="ans">正确答案：'+esc(r.answer)+'</span><p>'+esc(r.explain)+'</p></div>';
+      }).join('')+'</section>'
+    : '<section class="review"><h2>错题回顾</h2><div class="review-item">全部一次答对，没有错题。太强了！</div></section>';
+
+  app.innerHTML=
+  '<section class="report">'+bossSVG(pct>=50)+
+    '<h2>截线大魔王 · 成绩单</h2>'+
+    '<div class="who">'+(state.name?esc(state.name)+' · ':'')+dateStr+'</div>'+
+    '<div class="stars">'+starStr+'</div>'+
+    '<div class="big-score">'+pct+'<small> 分</small></div>'+
+    '<div class="sub">共 '+TOTAL+' 个目标 · 一枪命中 '+state.firstTryCount+' 个 · 最高连击 ×'+state.bestCombo+(pct>=50?' · 大魔王已被击败':' · 大魔王还没倒下，再练一轮')+'</div>'+
+    '<div class="layers">'+rows.map(function(r){return r.html;}).join('')+'</div>'+
+    '<div class="diagnosis">'+diagnosis+'</div>'+
+  '</section>'+
+  '<p class="shot-tip">截图上面这张成绩单，发给崔老师</p>'+
+  reviewHTML+
+  '<button class="big-btn" id="againBtn">再玩一次</button>';
+  document.getElementById('againBtn').addEventListener('click',function(){
+    var name=state.name;renderStart();
+    document.getElementById('pname').value=name;
+    window.scrollTo(0,0);
+  });
+  window.scrollTo(0,0);
+}
+
+document.getElementById('rifleFx').innerHTML=rifleSVG('fx','');
+renderStart();
+</script>
+</body>
+</html>
